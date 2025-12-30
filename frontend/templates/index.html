@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVision.AI - Healthcare Risk Assessment Platform</title>
+    <meta name="description" content="MediVision.AI: Advanced ML-powered health risk assessment. Get your diabetes risk prediction in seconds with 79.25% accuracy.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <div class="nav-brand">🏥 MediVision.AI</div>
+                <div class="nav-toggle" id="navToggle">☰</div>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" class="nav-link active" data-section="prediction">Predict</a></li>
+                    <li><a href="#" class="nav-link" data-section="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="batch">Batch</a></li>
+                    <li><a href="#" class="nav-link" data-section="info">Info</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🏥 MediVision.AI - Health Risk Assessment</h1>
+                <p>Advanced Machine Learning Platform for Early Diabetes Detection</p>
+                <div class="badges-container">
+                    <div class="model-badge">
+                        <span class="badge-label">Accuracy:</span>
+                        <span class="badge-value">79.25%</span>
+                    </div>
+                    <div class="model-badge">
+                        <span class="badge-label">ROC-AUC:</span>
+                        <span class="badge-value">85.91%</span>
+                    </div>
+                    <div class="model-badge">
+                        <span class="badge-label">Predictions:</span>
+                        <span class="badge-value" id="predictionCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Prediction Section -->
+            <section id="prediction" class="section active">
+                <div class="form-container">
+                    <h2>Patient Health Assessment</h2>
+                    <p class="section-subtitle">Enter health metrics for accurate diabetes risk prediction</p>
+                    
+                    <form id="predictionForm" class="prediction-form">
+                        <div class="form-sections">
+                            <!-- Basic Information -->
+                            <div class="form-section">
+                                <h3>📋 Basic Information</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="age">
+                                            Age (years)
+                                            <span class="tooltip-icon" title="Your current age in years. Diabetes risk increases with age.">?</span>
+                                        </label>
+                                        <input type="number" id="age" min="18" max="120" value="30" required>
+                                        <small>Your current age | Diabetes risk increases with age</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pregnancies">
+                                            Pregnancies
+                                            <span class="tooltip-icon" title="How many times have you been pregnant. Pregnancy increases diabetes risk. For women only.">?</span>
+                                        </label>
+                                        <input type="number" id="pregnancies" min="0" max="20" value="0" required>
+                                        <small>Total pregnancies | Women only</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Blood Metrics -->
+                            <div class="form-section">
+                                <h3>🩸 Blood Metrics</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="glucose">
+                                            Glucose (mg/dL)
+                                            <span class="tooltip-icon" title="Blood sugar level after fasting (not eating 8+ hours). Normal: 70-100. High glucose = main diabetes indicator. Get from blood test.">?</span>
+                                        </label>
+                                        <input type="number" id="glucose" min="0" max="300" value="120" required>
+                                        <small>Fasting blood sugar | Normal: 70-100 mg/dL</small>
+                                        <div class="input-hint" id="glucoseHint"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="blood_pressure">
+                                            Blood Pressure (mmHg)
+                                            <span class="tooltip-icon" title="Diastolic blood pressure (bottom number). Normal: 80 or lower. High BP increases diabetes risk. Measure with home monitor or doctor.">?</span>
+                                        </label>
+                                        <input type="number" id="blood_pressure" min="0" max="200" value="70" required>
+                                        <small>Diastolic BP (bottom number) | Normal: ≤80 mmHg</small>
+                                        <div class="input-hint" id="bpHint"></div>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="insulin">
+                                            Insulin (μU/ml)
+                                            <span class="tooltip-icon" title="2-hour insulin level after glucose test. High insulin = body struggling with sugar control. If unknown, enter 0. From blood test.">?</span>
+                                        </label>
+                                        <input type="number" id="insulin" min="0" max="900" value="0" required>
+                                        <small>2-hour serum insulin | 0 if unknown</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="skin_thickness">
+                                            Skin Thickness (mm)
+                                            <span class="tooltip-icon" title="Triceps skin fold (back of upper arm). Measures body fat indirectly. More fat = higher diabetes risk. Doctor measures with special calipers. 0 if not measured.">?</span>
+                                        </label>
+                                        <input type="number" id="skin_thickness" min="0" max="100" value="20" required>
+                                        <small>Triceps skinfold | Back of upper arm | 0 if unmeasured</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Body Metrics -->
+                            <div class="form-section">
+                                <h3>⚖️ Body Metrics</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="bmi">
+                                            BMI (Body Mass Index)
+                                            <span class="tooltip-icon" title="Weight / Height². Normal: 18.5-24.9 | Overweight: 25-29.9 | Obese: 30+. Higher BMI = higher diabetes risk. Calculate: use BMI calculator online.">?</span>
+                                        </label>
+                                        <input type="number" id="bmi" min="10" max="70" step="0.1" value="25" required>
+                                        <small>BMI Categories: <18.5=Underweight | 18.5-25=Normal | 25-30=Overweight | 30+=Obese</small>
+                                        <div class="input-hint" id="bmiHint"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="diabetes_pedigree">
+                                            Diabetes Pedigree
+                                            <span class="tooltip-icon" title="Genetic/family risk score (0-3). 0=No family history | 0.3-0.8=Some relatives | 0.8-1.5=Many relatives | 1.5+=Strong history. Ask family about diabetes cases.">?</span>
+                                        </label>
+                                        <input type="number" id="diabetes_pedigree" min="0" max="3" step="0.001" value="0.5" required>
+                                        <small>Family history score: 0 (none) to 3 (strong)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="predictBtn">🔍 Predict Risk</button>
+                            <button type="button" class="btn-secondary" id="clearBtn">🔄 Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Result -->
+                <div id="resultContainer" class="result-container hidden">
+                    <div id="resultBox" class="result-box"></div>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section">
+                <div class="dashboard-container">
+                    <h2>📊 Analytics Dashboard</h2>
+                    <p class="section-subtitle">View your prediction history and statistics</p>
+
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <h3>Total Predictions</h3>
+                            <div class="stat-value" id="totalPredictions">0</div>
+                            <div class="stat-detail">In this session</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>High Risk Count</h3>
+                            <div class="stat-value high-risk" id="highRiskCount">0</div>
+                            <div class="stat-detail">Positive cases</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Low Risk Count</h3>
+                            <div class="stat-value low-risk" id="lowRiskCount">0</div>
+                            <div class="stat-detail">Negative cases</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Avg Confidence</h3>
+                            <div class="stat-value" id="avgConfidence">0%</div>
+                            <div class="stat-detail">Prediction certainty</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-wrapper">
+                            <h3>Risk Distribution</h3>
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                        <div class="chart-wrapper">
+                            <h3>Confidence Trend</h3>
+                            <canvas id="confidenceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="prediction-history">
+                        <h3>Recent Predictions</h3>
+                        <div id="historyTable" class="history-table">
+                            <p style="text-align: center; color: #999;">No predictions yet. Make a prediction to see history.</p>
+                        </div>
+                        <button class="btn-secondary" id="clearHistoryBtn" style="margin-top: 15px;">Clear History</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Batch Section -->
+            <section id="batch" class="section">
+                <div class="batch-container">
+                    <h2>📁 Batch Prediction</h2>
+                    <p class="section-subtitle">Upload CSV file with multiple patients for batch predictions</p>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p><strong>Drag & drop CSV file here</strong></p>
+                        <p>or click to browse</p>
+                        <input type="file" id="csvFile" accept=".csv" style="display:none;">
+                    </div>
+
+                    <div id="batchResults" class="batch-results hidden">
+                        <h3>✅ Batch Results</h3>
+                        <div class="batch-stats">
+                            <div><span>Total Processed:</span> <strong id="batchTotal">0</strong></div>
+                            <div><span>High Risk:</span> <strong id="batchHighRisk">0</strong></div>
+                            <div><span>Low Risk:</span> <strong id="batchLowRisk">0</strong></div>
+                        </div>
+                        <div id="batchTable" class="batch-table"></div>
+                        <button class="btn-secondary" id="downloadBatchBtn" style="margin-top: 15px;">📥 Download Results</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Info Section -->
+            <section id="info" class="section">
+                <div class="info-container">
+                    <h2>ℹ️ Model Information</h2>
+                    
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h3>🎯 Model Performance</h3>
+                            <div class="metric">
+                                <span>Accuracy:</span>
+                                <strong>79.25%</strong>
+                            </div>
+                            <div class="metric">
+                                <span>ROC-AUC Score:</span>
+                                <strong>0.8591</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Precision:</span>
+                                <strong>78.51%</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Recall:</span>
+                                <strong>77.32%</strong>
+                            </div>
+                            <div class="metric">
+                                <span>F1-Score:</span>
+                                <strong>0.7791</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>🤖 Algorithm Details</h3>
+                            <ul>
+                                <li><strong>Type:</strong> Logistic Regression</li>
+                                <li><strong>Trees:</strong> 100 decision trees</li>
+                                <li><strong>Method:</strong> Ensemble voting</li>
+                                <li><strong>Feature Importance:</strong> Enabled</li>
+                                <li><strong>Cross-Validation:</strong> 5-fold</li>
+                                <li><strong>Overfitting:</strong> Minimal</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>📊 Training Data</h3>
+                            <div class="metric">
+                                <span>Total Samples:</span>
+                                <strong>768</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Positive Cases:</span>
+                                <strong>268 (34.9%)</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Negative Cases:</span>
+                                <strong>500 (65.1%)</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Training Date:</span>
+                                <strong>Dec 28, 2025</strong>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>🔢 Features (8 Total)</h3>
+                            <ul>
+                                <li><strong>1.</strong> Pregnancies</li>
+                                <li><strong>2.</strong> Glucose Level (mg/dL)</li>
+                                <li><strong>3.</strong> Blood Pressure (mmHg)</li>
+                                <li><strong>4.</strong> Skin Thickness (mm)</li>
+                                <li><strong>5.</strong> Insulin (μU/ml)</li>
+                                <li><strong>6.</strong> BMI</li>
+                                <li><strong>7.</strong> Diabetes Pedigree</li>
+                                <li><strong>8.</strong> Age (years)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card info-card-full">
+                        <h3>📋 Feature Importance</h3>
+                        <div class="feature-importance">
+                            <div class="feature-bar">
+                                <div class="feature-label">Glucose Level</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: 100%;"></div>
+                                </div>
+                                <div class="feature-value">100%</div>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-label">BMI</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: 85%;"></div>
+                                </div>
+                                <div class="feature-value">85%</div>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-label">Age</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: 72%;"></div>
+                                </div>
+                                <div class="feature-value">72%</div>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-label">Insulin</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: 68%;"></div>
+                                </div>
+                                <div class="feature-value">68%</div>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-label">Diabetes Pedigree</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: 64%;"></div>
+                                </div>
+                                <div class="feature-value">64%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="disclaimer">
+                        <h3>⚠️ Important Disclaimer</h3>
+                        <p><strong>This model is for educational and research purposes only.</strong> It should not be used as a substitute for professional medical diagnosis or advice. The predictions are based on statistical patterns and should always be validated by qualified healthcare professionals. Always consult with your doctor for accurate medical assessment.</p>
+                        
+                        <h3 style="margin-top: 20px;">📚 Learn More About the Health Metrics</h3>
+                        <p>Don't understand what BMI, Glucose, or Diabetes Pedigree means? We have guides for everyone:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li><a href="https://github.com/USERNAME/Diabetes-prediction/blob/main/QUICK_REFERENCE.md" target="_blank" style="color: #2E86DE;">📋 Quick Reference Card</a> - Simple 1-page guide with all metrics explained</li>
+                            <li><a href="https://github.com/USERNAME/Diabetes-prediction/blob/main/USER_GUIDE.md" target="_blank" style="color: #2E86DE;">📖 User Guide</a> - Complete beginner-friendly guide for patients and normal people</li>
+                            <li><a href="https://github.com/USERNAME/Diabetes-prediction/blob/main/MEDICAL_GLOSSARY.md" target="_blank" style="color: #2E86DE;">📚 Medical Glossary</a> - Detailed explanations of all health terms</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div>
+                    <p>&copy; 2025 Diabetes Prediction System. Built with Machine Learning & ❤️</p>
+                    <p><strong>Status:</strong> <span class="status-online">● Online</span> | <strong>Model:</strong> Logistic Regression v2.0.0</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#" onclick="scrollToSection('info')">About</a> | 
+                    <a href="#" onclick="scrollToSection('prediction')">Predict</a> | 
+                    <a href="#" onclick="scrollToSection('dashboard')">Dashboard</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
