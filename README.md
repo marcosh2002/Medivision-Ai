@@ -979,3 +979,4 @@ Production Ready:        ✅ YES
 **License:** MIT
 
 </div>
+cd backend && pip install -r requirements.txt
